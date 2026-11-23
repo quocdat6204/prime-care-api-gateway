@@ -49,6 +49,13 @@ spring:
               filters:
                 - name: AuthenticationFilter
 
+            - id: xray-service-route
+              uri: lb://xray-service
+              predicates:
+                - Path=/xray/**
+              filters:
+                - name: AuthenticationFilter
+
 server:
   port: 9000
 
