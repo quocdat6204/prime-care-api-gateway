@@ -65,8 +65,11 @@ public class AuthenticationFilter extends AbstractGatewayFilterFactory<Authentic
                     .header(HttpHeaders.AUTHORIZATION, authHeader)
                     .retrieve()
                     .toBodilessEntity()
-                    .flatMap(response -> chain.filter(exchange)) // Thành công -> đi tiếp
-                    .onErrorResume(throwable -> onError(exchange, HttpStatus.UNAUTHORIZED)); // Thất bại -> 401
+                    .thenReturn(true)
+                    .onErrorReturn(false)
+                    .flatMap(valid -> valid
+                            ? chain.filter(exchange) // Thành công -> đi tiếp (lỗi của service đích sẽ giữ nguyên mã 5xx/4xx)
+                            : onError(exchange, HttpStatus.UNAUTHORIZED)); // Check token thất bại -> 401
         };
     }
 
